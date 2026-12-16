@@ -209,6 +209,7 @@ platform_do_upgrade() {
 	netis,nx32u|\
 	nokia,ea0326gmp|\
 	openwrt,one|\
+	oray,pgy-x1pro|\
 	netcore,n60|\
 	netcore,n60-pro|\
 	qihoo,360t7|\
@@ -226,7 +227,6 @@ platform_do_upgrade() {
 	tplink,tl-xdr6086|\
 	tplink,tl-xdr6088|\
 	tplink,tl-xtr8488|\
-	tplink,wma301-v2*|\
 	wavlink,wl-wnt100x3-ubootmod|\
 	xiaomi,mi-router-ax3000t-ubootmod|\
 	xiaomi,redmi-router-ax6000-ubootmod|\
@@ -319,8 +319,8 @@ platform_do_upgrade() {
 	huasifei,wh3000r-nand|\
 	jiorouter,ax6000-jidu6101|\
 	jiorouter,ax6000-jidu6j01|\
-	ruijie,rg-eg310mg-p)
-		CI_UBIPART="ubi"
+	ruijie,rg-eg310mg-p|\
+	tplink,wma301-v2)
 		nand_do_upgrade "$1"
 		;;
 	cudy,re3000-v1|\
@@ -481,6 +481,7 @@ platform_check_image() {
 	netis,n6-v2|\
 	netis,nx32u|\
 	openwrt,one|\
+	oray,pgy-x1pro|\
 	netcore,n60|\
 	netcore,n60-pro|\
 	qihoo,360t7|\
@@ -497,7 +498,6 @@ platform_check_image() {
 	tplink,tl-xdr6086|\
 	tplink,tl-xdr6088|\
 	tplink,tl-xtr8488|\
-	tplink,wma301-v2*|\
 	wavlink,wl-wnt100x3-ubootmod|\
 	xiaomi,mi-router-ax3000t-ubootmod|\
 	xiaomi,redmi-router-ax6000-ubootmod|\

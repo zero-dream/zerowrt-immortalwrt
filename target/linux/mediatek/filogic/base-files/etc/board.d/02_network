@@ -84,7 +84,7 @@ mediatek_setup_interfaces()
 	tenbay,wr3000k|\
 	teralink,tl3020-256mb|\
 	tplink,tl-7dr7250-v1|\
-	tplink,wma301-v2*)
+	tplink,wma301-v2)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" wan
 		;;
 	acer,predator-w6x-stock|\
@@ -207,8 +207,9 @@ mediatek_setup_interfaces()
 	glinet,gl-x3000|\
 	glinet,gl-xe3000|\
 	openembed,som7981|\
-	openwrt,one)
-		ucidef_set_interfaces_lan_wan "eth1" eth0
+	openwrt,one|\
+	oray,pgy-x1pro)
+		ucidef_set_interfaces_lan_wan eth1 eth0
 		;;
 	dlink,aquila-pro-ai-e30-a1|\
 	netis,eap930-v1)
