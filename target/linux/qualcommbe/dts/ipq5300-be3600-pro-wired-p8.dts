@@ -12,12 +12,9 @@
 &mdio {
 	status = "okay";
 
-	rtl837x0: rtl837x-dsa@0 {
+	rtl837x0: switch@0 {
 		compatible = "realtek,rtl8372n";
 		reg = <0>;
-		#address-cells = <1>;
-		#size-cells = <0>;
-		realtek,led-registers = BE3600_PRO_WIRED_LED_REGISTERS;
 		realtek,quarantine-before-conduit;
 		dsa,member = <0 0>;
 
@@ -42,6 +39,21 @@
 				label = "lan1";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x0_phy7>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <21>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <1>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@6 {
@@ -49,6 +61,21 @@
 				label = "lan2";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x0_phy6>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <10>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <2>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@5 {
@@ -56,6 +83,21 @@
 				label = "lan3";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x0_phy5>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <8>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <3>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@4 {
@@ -63,6 +105,21 @@
 				label = "lan4";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x0_phy4>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <4>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <4>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 		};
 
@@ -92,12 +149,9 @@
 		};
 	};
 
-	rtl837x1: rtl837x-dsa@29 {
+	switch@1d {
 		compatible = "realtek,rtl8372n";
-		reg = <29>;
-		#address-cells = <1>;
-		#size-cells = <0>;
-		realtek,led-registers = BE3600_PRO_WIRED_LED_REGISTERS;
+		reg = <0x1d>;
 		realtek,quarantine-before-conduit;
 		realtek,init-after = <&rtl837x0>;
 		dsa,member = <1 0>;
@@ -124,6 +178,21 @@
 				label = "lan5";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x1_phy7>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <21>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <5>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@6 {
@@ -131,6 +200,21 @@
 				label = "lan6";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x1_phy6>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <10>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <6>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@5 {
@@ -138,6 +222,21 @@
 				label = "lan7";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x1_phy5>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <8>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <7>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@4 {
@@ -145,6 +244,21 @@
 				label = "wan";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x1_phy4>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <4>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_WAN;
+						function-enumerator = <1>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 		};
 

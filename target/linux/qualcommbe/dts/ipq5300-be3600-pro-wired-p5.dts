@@ -15,15 +15,13 @@
 	wan_phy: ethernet-phy@1 {
 		compatible = "ethernet-phy-id001c.c849";
 		reg = <1>;
+		/* RTL8221B LED0 indicates all four link speeds. */
 		realtek,led-link-select = <0x27 0 0>;
 	};
 
-	rtl837x: rtl837x-dsa@29 {
+	switch@1d {
 		compatible = "realtek,rtl8372n";
-		reg = <29>;
-		#address-cells = <1>;
-		#size-cells = <0>;
-		realtek,led-registers = BE3600_PRO_WIRED_LED_REGISTERS;
+		reg = <0x1d>;
 
 		ports {
 			#address-cells = <1>;
@@ -46,6 +44,21 @@
 				label = "lan1";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x_phy7>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <21>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <1>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@6 {
@@ -53,6 +66,21 @@
 				label = "lan2";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x_phy6>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <10>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <2>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@5 {
@@ -60,6 +88,21 @@
 				label = "lan3";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x_phy5>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <8>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <3>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 
 			port@4 {
@@ -67,6 +110,21 @@
 				label = "lan4";
 				phy-mode = "internal";
 				phy-handle = <&rtl837x_phy4>;
+
+				leds {
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					led@0 {
+						reg = <0>;
+						led-pin = <4>;
+						color = <LED_COLOR_ID_GREEN>;
+						function = LED_FUNCTION_LAN;
+						function-enumerator = <4>;
+						active-low;
+						linux,default-trigger = "netdev";
+					};
+				};
 			};
 		};
 
@@ -106,7 +164,7 @@
 			};
 		};
 
-		ppe_wan: port@2 {
+		port@2 {
 			label = "wan";
 			phy-handle = <&wan_phy>;
 		};
