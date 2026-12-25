@@ -64,6 +64,12 @@ function get_channel_frequency(band, channel) {
 	}
 }
 
+function set_txpower(scope, name, power) {
+	let args = power == null ? [ 'auto' ] : [ 'fixed', '' + int(power) * 100 ];
+	if (system([ 'iw', scope, name, 'set', 'txpower', ...args ]))
+		log(`Failed to set transmit power on ${name}`);
+}
+
 function setup_phy(phy, config, data) {
 	set_default(config, 'rxantenna', 0xffffffff);
 	set_default(config, 'txantenna', 0xffffffff);
@@ -81,15 +87,11 @@ function setup_phy(phy, config, data) {
 	netifd.set_data({
 		phy,
 		radio: config.radio,
+		country: config.country_code,
 		channel_plan: config.channel_plan,
 		txantenna: config.txantenna,
 		rxantenna: config.rxantenna
 	});
-
-	if (config.txpower != null)
-		config.txpower = 'fixed ' + config.txpower + '00';
-	else
-		config.txpower = 'auto';
 
 	log(`Configuring '${phy}' distance: ${config.distance}`);
 	if (antenna_changed) {
@@ -97,7 +99,8 @@ function setup_phy(phy, config, data) {
 		system(`iw phy ${phy} set antenna ${config.txantenna} ${config.rxantenna} >/dev/null 2>&1`);
 	}
 	system(`iw phy ${phy} set distance ${config.distance} >/dev/null 2>&1`);
-	system(`iw phy ${phy} set txpower ${config.txpower} >/dev/null 2>&1`);
+	if (config.radio == null || config.radio < 0)
+		set_txpower('phy', phy, config.txpower);
 
 	if (config.frag)
 		system(`iw phy ${phy} set frag ${config.frag}`);
@@ -215,6 +218,10 @@ function setup() {
 	let country = uc(config.country_code || '');
 	let effective = country ? wiphy_country(data.phy) : null;
 	let change_country = country && effective != country;
+	// Another radio may have switched the shared wiphy before this setup.
+	// A matching live domain alone does not validate the previous AP.
+	let retain_ap = !change_country && (!data.phy_suffix ||
+		(country && data.data?.country == country));
 	if (config.band == '6g' && has_ap && !match(country, /^[A-Z]{2}$/)) {
 		netifd.setup_failed('REGULATORY_COUNTRY_REQUIRED', true);
 		return 1;
@@ -245,8 +252,7 @@ function setup() {
 		phy = wiphy_info(data.phy);
 		let plan = ap_channel_plan(phy, wiphy_band(phy, config.band), config);
 		if (plan.error) {
-			// A different domain may have invalidated the previous AP channel.
-			netifd.setup_failed(plan.error, !change_country);
+			netifd.setup_failed(plan.error, retain_ap);
 			return 1;
 		}
 		if (dfs_idle_upgrade_allowed(config))
@@ -317,7 +323,7 @@ function setup() {
 	let ap = fs.access('/usr/sbin/hostapd', 'x') ? hostapd.prepare(data, phy) : { error: 'HOSTAPD_NOT_FOUND' };
 	let partial = ap.error == 'AP_NO_VALID_BSS' && !ap_only && !data.running;
 	if (has_ap && ap.error && !partial) {
-		netifd.setup_failed(ap.error, !change_country);
+		netifd.setup_failed(ap.error, retain_ap);
 		return 1;
 	}
 
@@ -380,6 +386,17 @@ function setup() {
 
 	if (length(supplicant_data) > 0)
 		supplicant.start(data);
+
+	// A phy-wide setting also changes the other radios on this wiphy.
+	// Apply each radio's limit once its interfaces have been created.
+	if (data.phy_suffix) {
+		let phy_path = fs.realpath(`/sys/class/ieee80211/${data.phy}`);
+		for (let _, vif in data.interfaces) {
+			for (let name in [ vif.config.ifname, vif.config.owe_transition_ifname ])
+				if (name && phy_path && fs.realpath(`/sys/class/net/${name}/phy80211`) == phy_path)
+					set_txpower('dev', name, config.txpower);
+		}
+	}
 
 	netifd.set_up();
 
