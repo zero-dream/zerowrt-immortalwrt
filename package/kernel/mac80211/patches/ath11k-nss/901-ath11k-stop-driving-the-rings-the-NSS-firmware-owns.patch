@@ -1,6 +1,6 @@
 From: Julius Bairaktaris <julius@bairaktaris.de>
-Date: Sun, 15 Nov 2026 09:40:51 +0800
-Subject: [PATCH] ath11k: stop driving the rings the NSS firmware owns
+Date: Mon, 28 Dec 2026 21:52:33 +0800
+Subject: [PATCH] wifi: ath11k: stop driving the rings the NSS firmware owns
 
 The NSS firmware reaps and fills the data-path rings once its Wi-Fi data
 plane is started, so this driver has to be off them before it is. It is not
@@ -33,6 +33,8 @@ Use the shared driver hardware revision name ATH11K_HW_IPQ8074_HW20.
 
 Keep the final implementation of this responsibility directly; subsequent
 repairs listed below are integrated without intermediate replacements.
+
+Refresh the patch after the shared ath11k fixes.
 
 Split from:
   918-ath11k-offload-the-QCN9074-to-the-NSS-firmware.patch - ath11k: offload the QCN9074 to the NSS firmware
@@ -73,7 +75,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  static const struct ath11k_hw_params ath11k_hw_params[] = {
  	{
  		.hw_rev = ATH11K_HW_IPQ9574_HW10,
-@@ -2616,7 +2632,8 @@ void ath11k_core_pre_reconfigure_recover
+@@ -2622,7 +2638,8 @@ void ath11k_core_pre_reconfigure_recover
  	reinit_completion(&ab->driver_recovery);
  }
  
@@ -83,7 +85,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  {
  	struct ath11k *ar;
  	struct ath11k_pdev *pdev;
-@@ -2636,7 +2653,8 @@ static void ath11k_core_post_reconfigure
+@@ -2642,7 +2659,8 @@ static void ath11k_core_post_reconfigure
  		case ATH11K_STATE_ON:
  			ar->state = ATH11K_STATE_RESTARTING;
  			ath11k_core_halt(ar);
@@ -93,7 +95,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  			break;
  		case ATH11K_STATE_OFF:
  			ath11k_warn(ab,
-@@ -2644,6 +2662,8 @@ static void ath11k_core_post_reconfigure
+@@ -2650,6 +2668,8 @@ static void ath11k_core_post_reconfigure
  				    i);
  			break;
  		case ATH11K_STATE_RESTARTING:
@@ -102,7 +104,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  			break;
  		case ATH11K_STATE_RESTARTED:
  			ar->state = ATH11K_STATE_WEDGED;
-@@ -2680,8 +2700,8 @@ static void ath11k_core_restart(struct w
+@@ -2686,8 +2706,8 @@ static void ath11k_core_restart(struct w
  	if (ab->is_reset)
  		complete_all(&ab->reconfigure_complete);
  
@@ -113,7 +115,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  
  	complete(&ab->restart_completed);
  }
-@@ -2744,12 +2764,18 @@ static void ath11k_core_reset(struct wor
+@@ -2750,12 +2770,18 @@ static void ath11k_core_reset(struct wor
  	ath11k_core_pre_reconfigure_recovery(ab);
  
  	reinit_completion(&ab->reconfigure_complete);
@@ -136,7 +138,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  
  	ath11k_hif_power_down(ab, false);
  	ath11k_hif_power_up(ab);
-@@ -2777,6 +2803,29 @@ static int ath11k_init_hw_params(struct
+@@ -2783,6 +2809,29 @@ static int ath11k_init_hw_params(struct
  
  	ab->hw_params = *hw_params;
  
@@ -179,7 +181,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  
  #define ATH11K_SCAN_TIMEOUT_HZ (20 * HZ)
  
-@@ -1022,6 +1026,13 @@ struct ath11k_base {
+@@ -1023,6 +1027,13 @@ struct ath11k_base {
  
  	struct ath11k_hw_params hw_params;
  
@@ -268,7 +270,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  		return NULL;
  
  	skb = tx_ring->bufs[id];
-@@ -850,6 +850,9 @@ int ath11k_dp_tx_completion_handler(stru
+@@ -864,6 +864,9 @@ int ath11k_dp_tx_completion_handler(stru
  	u32 msdu_id;
  	u8 mac_id, i;
  
@@ -307,7 +309,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  				      ring_hash_map));
 --- a/drivers/net/wireless/ath/ath11k/mac.c
 +++ b/drivers/net/wireless/ath/ath11k/mac.c
-@@ -6641,6 +6641,12 @@ static int ath11k_mac_tx(struct ieee8021
+@@ -6690,6 +6690,12 @@ static int ath11k_mac_tx(struct ieee8021
  		return ret;
  	}
  
@@ -320,7 +322,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  	if (control->sta)
  		arsta = ath11k_sta_to_arsta(control->sta);
  
-@@ -7455,7 +7461,7 @@ static void ath11k_mac_vif_unref(struct
+@@ -7520,7 +7526,7 @@ static void ath11k_mac_vif_unref(struct
  	struct ath11k_skb_cb *skb_cb;
  	u32 id;
  

@@ -1,6 +1,6 @@
 From: Julius Bairaktaris <julius@bairaktaris.de>
-Date: Sun, 15 Nov 2026 09:40:52 +0800
-Subject: [PATCH] ath11k: apply AP isolation in the NSS firmware
+Date: Mon, 28 Dec 2026 21:52:33 +0800
+Subject: [PATCH] wifi: ath11k: apply AP isolation in the NSS firmware
 
 The NSS firmware forwards frames between the stations of an access point
 vdev, where mac80211's AP isolation does not reach. Send the vdev the
@@ -17,12 +17,14 @@ series while preserving the local host-path fixes.
 
 Refresh against NSS VDEV registration error propagation.
 
+Refresh the patch after the shared ath11k fixes.
+
 Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
 Signed-off-by: ViKing <viking.yfy@qq.com>
 
 --- a/drivers/net/wireless/ath/ath11k/mac.c
 +++ b/drivers/net/wireless/ath/ath11k/mac.c
-@@ -3530,6 +3530,36 @@ static bool ath11k_mac_supports_station_
+@@ -3528,6 +3528,36 @@ static bool ath11k_mac_supports_station_
  		chandef->chan->band == NL80211_BAND_6GHZ;
  }
  
@@ -59,7 +61,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  static void ath11k_mac_op_bss_info_changed(struct ieee80211_hw *hw,
  					   struct ieee80211_vif *vif,
  					   struct ieee80211_bss_conf *info,
-@@ -3889,6 +3919,9 @@ static void ath11k_mac_op_bss_info_chang
+@@ -3887,6 +3917,9 @@ static void ath11k_mac_op_bss_info_chang
  			   vif->addr, arvif->arp_ns_offload.ipv4_addr);
  	}
  
@@ -69,7 +71,7 @@ Signed-off-by: ViKing <viking.yfy@qq.com>
  	mutex_unlock(&ar->conf_mutex);
  }
  
-@@ -7216,6 +7249,11 @@ static int ath11k_nss_vdev_register(stru
+@@ -7273,6 +7306,11 @@ static int ath11k_nss_vdev_register(stru
  
  	arvif->nss_ifnum = ret;
  
