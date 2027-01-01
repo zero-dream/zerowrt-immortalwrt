@@ -1,0 +1,75 @@
+From: Julius Bairaktaris <julius@bairaktaris.de>
+Date: Fri, 01 Jan 2027 21:27:49 +0800
+Subject: [PATCH] wifi: ath11k: propagate AP isolation to NSS
+
+Apply the isolation policy at virtual device registration and when the
+BSS configuration changes.
+
+Split from:
+  913-ath11k-apply-AP-isolation-in-the-NSS-firmware.patch
+    [PATCH] wifi: ath11k: apply AP isolation in the NSS firmware
+  925-ath11k-complete-reset-for-the-radios-actually-restarted.patch
+    [PATCH] wifi: ath11k: complete reset for the radios actually restarted
+
+Merged from:
+  913-ath11k-apply-AP-isolation-in-the-NSS-firmware.patch
+    [PATCH] wifi: ath11k: apply AP isolation in the NSS firmware
+  925-ath11k-complete-reset-for-the-radios-actually-restarted.patch
+    [PATCH] wifi: ath11k: complete reset for the radios actually restarted
+
+Previous sources (925-ath11k-complete-reset-for-the-radios-actually-restarted.patch):
+  Original-author: ViKing <viking.yfy@qq.com>
+
+Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
+Signed-off-by: ViKing <viking.yfy@qq.com>
+
+--- a/drivers/net/wireless/ath/ath11k/mac.c
++++ b/drivers/net/wireless/ath/ath11k/mac.c
+@@ -3528,6 +3528,36 @@
+ 		chandef->chan->band == NL80211_BAND_6GHZ;
+ }
+ 
++/* The NSS firmware forwards between the stations of an access point vdev
++ * itself, where mac80211's AP isolation does not reach. An isolation the
++ * firmware was not given is one it does not apply, so a vdev that cannot be
++ * isolated is taken off the firmware, which stops its traffic, rather than
++ * left forwarding.
++ */
++static void ath11k_nss_vdev_isolate(struct ath11k_vif *arvif,
++				    struct ieee80211_vif *vif)
++{
++	struct wireless_dev *wdev = ieee80211_vif_to_wdev(vif);
++	bool isolate = vif->bss_conf.ap_isolate;
++	int ret;
++
++	if (arvif->nss_ifnum < 0 || vif->type != NL80211_IFTYPE_AP)
++		return;
++
++	ret = nss_wifi_vdev_ap_isolate(arvif->nss_ifnum, isolate);
++	if (!ret)
++		return;
++
++	ath11k_warn(arvif->ar->ab, "failed to %s AP isolation in the NSS firmware: %d\n",
++		    isolate ? "set" : "clear", ret);
++	if (!isolate)
++		return;
++
++	if (wdev && wdev->netdev)
++		nss_wifi_vdev_unregister(wdev->netdev);
++	arvif->nss_ifnum = -1;
++}
++
+ static void ath11k_mac_op_bss_info_changed(struct ieee80211_hw *hw,
+ 					   struct ieee80211_vif *vif,
+ 					   struct ieee80211_bss_conf *info,
+@@ -3887,6 +3917,10 @@
+ 			   vif->addr, arvif->arp_ns_offload.ipv4_addr);
+ 	}
+ 
++	if (changed & BSS_CHANGED_AP_ISOLATE)
++		ath11k_nss_vdev_isolate(arvif, vif);
++
++out:
+ 	mutex_unlock(&ar->conf_mutex);
+ }
+ 
